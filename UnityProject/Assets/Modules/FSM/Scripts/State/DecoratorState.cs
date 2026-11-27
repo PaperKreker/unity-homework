@@ -22,22 +22,22 @@ namespace Modules.FSM
         [SerializeReference]
         private IAction _onExit;
 
-        public override void OnEnter()
+        public override void Enter()
         {
             _enterEvent.Invoke();
             _onEnter?.Invoke();
-            _origin.OnEnter();
+            _origin.Enter();
         }
 
-        public override void OnUpdate(float deltaTime)
+        public override void Tick(float deltaTime)
         {
-            _origin.OnUpdate(deltaTime);
+            _origin.Tick(deltaTime);
         }
 
-        public override void OnExit()
+        public override void Exit()
         {
             _exitEvent.Invoke();
-            _origin.OnExit();
+            _origin.Exit();
             _onExit?.Invoke();
         }
     }

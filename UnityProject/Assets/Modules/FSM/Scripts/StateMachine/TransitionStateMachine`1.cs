@@ -76,10 +76,10 @@ namespace Modules.FSM
             return false;
         }
 
-        public override void OnUpdate(float deltaTime)
+        public override void Tick(float deltaTime)
         {
             this.UpdateTransitions();
-            base.OnUpdate(deltaTime);
+            base.Tick(deltaTime);
         }
 
         private void UpdateTransitions()

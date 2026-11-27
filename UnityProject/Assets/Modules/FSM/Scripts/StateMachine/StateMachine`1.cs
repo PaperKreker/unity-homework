@@ -20,8 +20,6 @@ namespace Modules.FSM
             public State state;
         }
         
-        public int A { get; private set; }
-        
         [Space]
 #if ODIN_INSPECTOR
         [HideInPlayMode]
@@ -31,6 +29,7 @@ namespace Modules.FSM
 
         [LabelText("States")]
         [HideInPlayMode]
+        [SerializeField]
         private StateInfo[] _initialStates;
         
         public event Action<TKey> OnStateChanged;
@@ -62,13 +61,12 @@ namespace Modules.FSM
             if (!_states.TryGetValue(key, out var next))
                 throw new Exception($"State [{key}] not found");
 
-            _current.Value?.OnExit();
+            _current.Value?.Exit();
             
             transition?.Invoke();
 
-            Debug.Log("AAAA");
             _current = new KeyValuePair<TKey, State>(key, next);
-            _current.Value?.OnEnter();
+            _current.Value?.Enter();
             OnStateChanged?.Invoke(key);
         }
 
@@ -111,26 +109,26 @@ namespace Modules.FSM
 
         public bool ContainsState(TKey key) => _states.ContainsKey(key);
 
-        public override void OnEnter()
+        public override void Enter()
         {
             State value = _current.Value;
             if (value)
-                value.OnEnter();
+                value.Enter();
         }
 
-        public override void OnUpdate(float deltaTime)
+        public override void Tick(float deltaTime)
         {
             State current = _current.Value;
             if (current)
-                current.OnUpdate(deltaTime);
+                current.Tick(deltaTime);
         }
 
-        public override void OnExit()
+        public override void Exit()
         {
             
             State current = _current.Value;
             if (current) 
-                current.OnExit();
+                current.Exit();
         }
         
         public virtual void OnAfterDeserialize()
@@ -139,12 +137,12 @@ namespace Modules.FSM
 
             if (_initialStates != null)
                 foreach (StateInfo pair in _initialStates)
-                    _states.Add(pair.key, pair.state);
+                    if (pair.key != null)
+                        _states[pair.key] = pair.state;
 
-            if (!_states.TryGetValue(_initialState, out var initialState))
-                throw new Exception($"Initial state [{_initialState}] not found");
-
-            _current = new KeyValuePair<TKey, State>(_initialState, initialState);
+            _current = _initialState != null && _states.TryGetValue(_initialState, out var initialState)
+                ? new KeyValuePair<TKey, State>(_initialState, initialState)
+                : default;
         }
 
         public virtual void OnBeforeSerialize()

@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using Modules.AI;
 using UnityEngine;
@@ -9,28 +8,32 @@ namespace SampleGame.Ai
     {
         [SerializeField] private Blackboard _blackboard;
         [SerializeField] private Character _character;
-        
-        [SerializeField] private UnitRadiusComponent _stoppingRadius;
-        [SerializeField] private UnitRadiusComponent _shootingRadius;
-        [SerializeField] private UnitRadiusComponent _searchingRadius;
-        
+        [SerializeField] private CharacterStateMachine _stateMachine;
+
         public ICharacterCommand CurrentCommand { get; private set; }
         private readonly Queue<ICharacterCommand> _queue = new();
 
         private void Awake()
         {
-            _blackboard.SetPrimitiveValue(BlackBoardAPI.StoppingDistance, _stoppingRadius.Value);
-            _blackboard.SetPrimitiveValue(BlackBoardAPI.ShootingDistance, _shootingRadius.Value);
-            _blackboard.SetPrimitiveValue(BlackBoardAPI.SearchingDistance, _searchingRadius.Value);
-            ResetPositions();
+            ResetBlackboard();
+        }
+
+        private void Start()
+        {
+            _stateMachine.Enter();
+        }
+
+        private void Update()
+        {
+            _stateMachine.Tick(Time.deltaTime);
         }
 
         public void Stop()
         {
             _queue.Clear();
-            ResetState();
+            EnterIdle();
         }
-        
+
         public void Execute(ICharacterCommand command, bool enqueue)
         {
             if (enqueue && CurrentCommand != null)
@@ -40,9 +43,10 @@ namespace SampleGame.Ai
             }
 
             _queue.Clear();
-            StartCommand(command);
+            if (!StartCommand(command))
+                EnterIdle();
         }
-        
+
         public void CompleteCommand()
         {
             while (_queue.Count > 0)
@@ -51,41 +55,34 @@ namespace SampleGame.Ai
                     return;
             }
 
-            ResetState();
+            EnterIdle();
         }
 
         private bool StartCommand(ICharacterCommand command)
         {
-            ResetState();
-            
+            ResetBlackboard();
+
             if (!command.TryExecute(_blackboard))
                 return false;
 
             CurrentCommand = command;
+            _stateMachine.ChangeState((BlackBoardAPI.CommandType)_blackboard.GetValue(BlackBoardAPI.Command));
             return true;
         }
-        
-        private void SetCommand(BlackBoardAPI.CommandType command)
-        {
-            _blackboard.SetPrimitiveValue(BlackBoardAPI.Command, (int)command);
-        }
 
-        private void ResetTarget()
-        {
-            _blackboard.SetReferenceValue(BlackBoardAPI.Target, _character.gameObject);
-        }
-        private void ResetPositions()
-        {
-            _blackboard.SetPrimitiveValue(BlackBoardAPI.TargetPosition, _character.transform.position);
-            _blackboard.SetPrimitiveValue(BlackBoardAPI.HomePosition, _character.transform.position);
-        }
-
-        private void ResetState()
+        private void EnterIdle()
         {
             CurrentCommand = null;
-            SetCommand(BlackBoardAPI.CommandType.None);
-            ResetTarget();
-            ResetPositions();
+            ResetBlackboard();
+            _stateMachine.ChangeState(BlackBoardAPI.CommandType.None);
+        }
+
+        private void ResetBlackboard()
+        {
+            _blackboard.SetPrimitiveValue(BlackBoardAPI.Command, (int)BlackBoardAPI.CommandType.None);
+            _blackboard.SetReferenceValue(BlackBoardAPI.Target, _character.gameObject);
+            _blackboard.SetPrimitiveValue(BlackBoardAPI.TargetPosition, _character.transform.position);
+            _blackboard.SetPrimitiveValue(BlackBoardAPI.HomePosition, _character.transform.position);
         }
     }
 }

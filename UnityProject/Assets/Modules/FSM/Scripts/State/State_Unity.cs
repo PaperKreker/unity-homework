@@ -21,26 +21,26 @@ namespace Modules.FSM
         [SerializeField]
         private UpdateMode _updateMode;
 
-        private void Awake()
+        protected virtual void Awake()
         {
             if (!_useUnityLifecycle)
                 this.enabled = false;
         }
 
-        private void OnEnable() => this.OnEnter();
+        private void OnEnable() => this.Enter();
         
-        private void OnDisable() => this.OnExit();
+        private void OnDisable() => this.Exit();
 
         private void Update()
         {
             if (_updateMode == UpdateMode.Update)
-                this.OnUpdate(Time.deltaTime);
+                this.Tick(Time.deltaTime);
         }
 
         private void FixedUpdate()
         {
             if (_updateMode == UpdateMode.FixedUpdate)
-                this.OnUpdate(Time.fixedDeltaTime);
+                this.Tick(Time.fixedDeltaTime);
         }
     }
 }

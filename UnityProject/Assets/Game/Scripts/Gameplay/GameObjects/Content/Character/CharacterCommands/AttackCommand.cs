@@ -18,12 +18,21 @@ namespace SampleGame.Ai
                 AttackPoint(blackboard, _point.Value);
                 return true;
             }
-            if (_target)
+            if (IsEnemy(blackboard, _target))
             {
                 AttackTarget(blackboard, _target);
                 return true;
             }
             return false;
+        }
+
+        private static bool IsEnemy(Blackboard blackboard, GameObject target)
+        {
+            GameObject character = blackboard.GetValue(BlackBoardAPI.Character);
+            return target &&
+                   target != character &&
+                   target.TryGetComponent(out HealthComponent health) && health.IsAlive &&
+                   character.GetComponent<TeamComponent>().IsEnemy(target);
         }
         
         private static void AttackPoint(Blackboard blackboard, Vector3 point)
