@@ -66,7 +66,7 @@ namespace SampleGame.Ai
                 return false;
 
             CurrentCommand = command;
-            _stateMachine.ChangeState((BlackBoardAPI.CommandType)_blackboard.GetValue(BlackBoardAPI.Command));
+            _stateMachine.ChangeState(command.Type);
             return true;
         }
 
@@ -74,12 +74,11 @@ namespace SampleGame.Ai
         {
             CurrentCommand = null;
             ResetBlackboard();
-            _stateMachine.ChangeState(BlackBoardAPI.CommandType.None);
+            _stateMachine.ChangeState(CommandType.None);
         }
 
         private void ResetBlackboard()
         {
-            _blackboard.SetPrimitiveValue(BlackBoardAPI.Command, (int)BlackBoardAPI.CommandType.None);
             _blackboard.SetReferenceValue(BlackBoardAPI.Target, _character.gameObject);
             _blackboard.SetPrimitiveValue(BlackBoardAPI.TargetPosition, _character.transform.position);
             _blackboard.SetPrimitiveValue(BlackBoardAPI.HomePosition, _character.transform.position);

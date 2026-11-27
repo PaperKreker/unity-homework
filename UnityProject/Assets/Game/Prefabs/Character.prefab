@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 5383055283963385327}
   - component: {fileID: 3818176047830181280}
   m_Layer: 0
-  m_Name: MoveToDestination
+  m_Name: Move
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1331,10 +1331,10 @@ MonoBehaviour:
         key: Target
         value: {fileID: 7896759888454424343}
     - rid: 7326149404830728421
-      type: {class: IntegerBlackboardInstaller, ns: Modules.AI, asm: Modules.AI.Blackboard}
+      type: {class: GameObjectBlackboardInstaller, ns: Modules.AI, asm: Modules.AI.Blackboard}
       data:
-        key: Command
-        value: 0
+        key: Enemy
+        value: {fileID: 7896759888454424343}
     - rid: 7326149404830728506
       type: {class: FloatBlackboardInstaller, ns: Modules.AI, asm: Modules.AI.Blackboard}
       data:

@@ -1,4 +1,3 @@
-using System;
 using Modules.AI;
 using SampleGame.Ai;
 using UnityEngine;
@@ -12,10 +11,10 @@ namespace SampleGame
         private TeamComponent _teamComponent;
         private GameObject _defaultTarget;
         
-        private GameObject Target
+        private GameObject Enemy
         {
-            get => _blackboard.GetValue(BlackBoardAPI.Target);
-            set => _blackboard.SetReferenceValue(BlackBoardAPI.Target, value);
+            get => _blackboard.GetValue(BlackBoardAPI.Enemy);
+            set => _blackboard.SetReferenceValue(BlackBoardAPI.Enemy, value);
         }
 
         private readonly Collider[] _overlapResult = new Collider[32];
@@ -25,7 +24,7 @@ namespace SampleGame
             GameObject character = _blackboard.GetValue(BlackBoardAPI.Character);
             _teamComponent = character.GetComponent<TeamComponent>();
             _defaultTarget = character;
-            Target = _defaultTarget;
+            Enemy = _defaultTarget;
         }
 
         private void FixedUpdate()
@@ -38,10 +37,10 @@ namespace SampleGame
 
         private void RefreshTarget(float radius)
         {
-            if (CanBeTarget(Target, _teamComponent, radius))
+            if (CanBeTarget(Enemy, _teamComponent, radius))
                 return;
 
-            Target = _defaultTarget;
+            Enemy = _defaultTarget;
             float closestDistance = float.MaxValue;
             int size = Physics.OverlapSphereNonAlloc(transform.position, radius, _overlapResult);
 
@@ -55,17 +54,14 @@ namespace SampleGame
                 if (distance < closestDistance)
                 {
                     closestDistance = distance;
-                    Target = overlapObject;
+                    Enemy = overlapObject;
                 }
             }
         }
 
         private static bool CanBeTarget(GameObject targetCandidate, TeamComponent teamComponent, float radius)
         {
-            return targetCandidate &&
-                   teamComponent.IsEnemy(targetCandidate) &&
-                   targetCandidate.TryGetComponent(out HealthComponent healthComponent) &&
-                   healthComponent.IsAlive &&
+            return targetCandidate.IsEnemyOf(teamComponent) &&
                    GetDistance(targetCandidate, teamComponent) <= radius;
         }
 

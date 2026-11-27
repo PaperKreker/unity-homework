@@ -3,28 +3,21 @@ using UnityEngine;
 
 namespace SampleGame.Ai
 {
-    public class FollowCommand : ICharacterCommand
+    public sealed class FollowCommand : ICharacterCommand
     {
         private readonly GameObject _target;
 
         public FollowCommand(GameObject target) => _target = target;
-        
+
+        public CommandType Type => CommandType.Follow;
+
         public bool TryExecute(Blackboard blackboard)
         {
-            if (_target)
-            {
-                FollowTarget(blackboard, _target);
-                return true;
-            }
-            return false;
-        }
-        
-        private static void FollowTarget(Blackboard blackboard, GameObject target)
-        {
-            if (!target) 
-                return;
-            blackboard.SetPrimitiveValue(BlackBoardAPI.Command, (int)BlackBoardAPI.CommandType.Follow);
-            blackboard.SetReferenceValue(BlackBoardAPI.Target, target);
+            if (!_target.IsAlive())
+                return false;
+
+            blackboard.SetReferenceValue(BlackBoardAPI.Target, _target);
+            return true;
         }
     }
 }

@@ -1,6 +1,6 @@
 namespace SampleGame.Ai
 {
-    public sealed class CombatReturnState : MoveState
+    public sealed class CombatReturnState : BaseMoveState
     {
         public override void Tick(float deltaTime)
         {

@@ -6,10 +6,9 @@ namespace SampleGame.Ai
     {
         public override void Tick(float deltaTime)
         {
-            if (this.Target)
-            {
-                Character.GetComponent<AttackComponent>().Attack(this.Target);
-            }
+            GameObject target = this.Target;
+            if (target)
+                this.Attack(target);
         }
     }
 }

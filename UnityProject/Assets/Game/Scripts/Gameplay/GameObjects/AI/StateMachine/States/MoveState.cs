@@ -1,27 +1,27 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 namespace SampleGame.Ai
 {
-    public abstract class MoveState : CharacterState
+    public sealed class MoveState : BaseMoveState
     {
-        private MoveComponent _moveComponent;
+        private bool _isMovingToEntity;
 
-        protected override void Awake()
+        public override void Enter()
         {
-            base.Awake();
-            
-            _moveComponent = Character.GetComponent<MoveComponent>();
+            _isMovingToEntity = this.Target;
         }
-        
-        protected bool MoveTo(Vector3 point, float stoppingDistance, float deltaTime)
+
+        public override void Tick(float deltaTime)
         {
-            Vector3 delta = DeltaTo(point);
+            Vector3 destination = this.TargetPosition;
+            if (_isMovingToEntity && !this.TryGetTargetPosition(out destination))
+            {
+                this.CompleteCommand();
+                return;
+            }
 
-            if (delta.magnitude <= stoppingDistance)
-                return true;
-
-            _moveComponent.MoveStep(delta.normalized, deltaTime);
-            return false;
+            if (this.MoveTo(destination, this.StoppingDistance, deltaTime))
+                this.CompleteCommand();
         }
     }
 }

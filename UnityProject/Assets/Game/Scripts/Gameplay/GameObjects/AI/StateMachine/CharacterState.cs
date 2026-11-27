@@ -8,35 +8,29 @@ namespace SampleGame.Ai
     public abstract class CharacterState : State
     {
         [SerializeField] private Blackboard _blackboard;
-        
+
         protected Blackboard Blackboard { get; private set; }
         protected TeamComponent Team { get;  private set; }
         protected CharacterAI AI { get;  private set; }
-        
+
         private GameObject _character;
-        
+        private AttackComponent _attackComponent;
+
         protected GameObject Target
         {
-            get => Blackboard.TryGetValue(BlackBoardAPI.Target, out GameObject target) && target && target != _character
-                ? target
-                : null;
+            get => GetEntity(BlackBoardAPI.Target);
             set => Blackboard.SetReferenceValue(BlackBoardAPI.Target, value ? value : _character);
         }
+
+        protected GameObject Enemy => GetEntity(BlackBoardAPI.Enemy);
 
         protected Vector3 TargetPosition => Blackboard.GetValue(BlackBoardAPI.TargetPosition);
         protected Vector3 HomePosition => Blackboard.GetValue(BlackBoardAPI.HomePosition);
         protected float StoppingDistance => Blackboard.GetValue(BlackBoardAPI.StoppingDistance);
         protected float ShootingDistance => Blackboard.GetValue(BlackBoardAPI.ShootingDistance);
         protected GameObject Character => Blackboard.GetValue(BlackBoardAPI.Character);
-        
-        protected static bool IsValidEntity(GameObject entity) =>
-            entity && (!entity.TryGetComponent(out HealthComponent health) || health.IsAlive);
 
-        protected bool IsEnemy(GameObject entity) =>
-            entity &&
-            entity != _character &&
-            entity.TryGetComponent(out HealthComponent health) && health.IsAlive &&
-            Team.IsEnemy(entity);
+        protected bool IsEnemy(GameObject entity) => entity.IsEnemyOf(Team);
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected Vector3 DeltaTo(Vector3 point)
@@ -45,7 +39,7 @@ namespace SampleGame.Ai
             delta.y = 0;
             return delta;
         }
-        
+
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         protected float DistanceTo(Vector3 point)
         {
@@ -53,33 +47,32 @@ namespace SampleGame.Ai
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private bool IsInShootingRange(GameObject target)
+        protected bool IsInShootingRange(GameObject target)
         {
             return DistanceTo(target.transform.position) <= ShootingDistance;
         }
 
-        protected CombatStateType SelectCombatState()
-        {
-            GameObject target = Target;
-            if (!IsEnemy(target))
-                return CombatStateType.Return;
+        protected void Attack(GameObject target) => _attackComponent.Attack(target);
 
-            return IsInShootingRange(target) ? CombatStateType.Attack : CombatStateType.Chase;
-        }
-        
         protected void CompleteCommand() => AI.CompleteCommand();
-        
+
+        private GameObject GetEntity(BlackboardValueKey<GameObject> key) =>
+            Blackboard.TryGetValue(key, out GameObject entity) && entity && entity != _character
+                ? entity
+                : null;
+
         protected override void Awake()
         {
             base.Awake();
 
             Blackboard = _blackboard;
             _character = Character;
-            
+
             Team = _character.GetComponent<TeamComponent>();
             AI = _character.GetComponent<CharacterAI>();
+            _attackComponent = _character.GetComponent<AttackComponent>();
         }
-        
+
         public override void Enter()
         {
         }

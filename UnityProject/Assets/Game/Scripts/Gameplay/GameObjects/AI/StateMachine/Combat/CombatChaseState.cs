@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace SampleGame.Ai
 {
-    public sealed class CombatChaseState : MoveState
+    public sealed class CombatChaseState : BaseMoveState
     {
         public override void Tick(float deltaTime)
         {

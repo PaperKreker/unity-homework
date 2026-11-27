@@ -3,44 +3,26 @@ using UnityEngine;
 
 namespace SampleGame.Ai
 {
-    public class MoveCommand : ICharacterCommand
+    public sealed class MoveCommand : ICharacterCommand
     {
-        private readonly Vector3? _point;
-        private readonly GameObject _target;
+        private readonly Destination _destination;
 
-        public MoveCommand(Vector3 point) => _point = point;
-        public MoveCommand(GameObject target) => _target = target;
-        
+        public MoveCommand(Vector3 point) => _destination = new Destination(point);
+        public MoveCommand(GameObject target) => _destination = new Destination(target);
+
+        public CommandType Type => CommandType.Move;
+
         public bool TryExecute(Blackboard blackboard)
         {
-            if (_point.HasValue)
-            {
-                Move(blackboard, _point.Value);
-                return true;
-            }
-            if (_target)
-            {
-                MoveToTarget(blackboard, _target);
-                return true;
-            }
-            return false;
-        }
-        
-        private static void Move(Blackboard blackboard, Vector3 position)
-        {
-            blackboard.SetPrimitiveValue(BlackBoardAPI.Command, (int)BlackBoardAPI.CommandType.Move);
-            blackboard.SetPrimitiveValue(BlackBoardAPI.TargetPosition, position);
+            if (!_destination.IsValid)
+                return false;
 
-            GameObject character = blackboard.GetValue(BlackBoardAPI.Character);
-            blackboard.SetReferenceValue(BlackBoardAPI.Target, character);
-        }
-        
-        private static void MoveToTarget(Blackboard blackboard, GameObject target)
-        {
-            if (!target)
-                return;
-            blackboard.SetPrimitiveValue(BlackBoardAPI.Command, (int)BlackBoardAPI.CommandType.Move);
-            blackboard.SetReferenceValue(BlackBoardAPI.Target, target);
+            if (_destination.IsTarget)
+                blackboard.SetReferenceValue(BlackBoardAPI.Target, _destination.Target);
+            else
+                blackboard.SetPrimitiveValue(BlackBoardAPI.TargetPosition, _destination.Position);
+
+            return true;
         }
     }
 }
