@@ -1,4 +1,4 @@
-﻿using Modules.AI;
+using Modules.AI;
 using UnityEngine;
 
 namespace SampleGame.Ai
@@ -23,6 +23,14 @@ namespace SampleGame.Ai
                 blackboard.SetPrimitiveValue(BlackBoardAPI.TargetPosition, _destination.Position);
 
             return true;
+        }
+
+        public void Complete(Blackboard blackboard)
+        {
+            if (_destination.IsTarget)
+                blackboard.DelValue(BlackBoardAPI.Target);
+            else
+                blackboard.DelValue(BlackBoardAPI.TargetPosition);
         }
     }
 }

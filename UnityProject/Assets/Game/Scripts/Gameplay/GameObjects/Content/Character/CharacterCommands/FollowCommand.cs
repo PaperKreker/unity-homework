@@ -1,4 +1,4 @@
-﻿using Modules.AI;
+using Modules.AI;
 using UnityEngine;
 
 namespace SampleGame.Ai
@@ -18,6 +18,11 @@ namespace SampleGame.Ai
 
             blackboard.SetReferenceValue(BlackBoardAPI.Target, _target);
             return true;
+        }
+
+        public void Complete(Blackboard blackboard)
+        {
+            blackboard.DelValue(BlackBoardAPI.Target);
         }
     }
 }

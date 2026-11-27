@@ -1,4 +1,4 @@
-﻿using Modules.AI;
+using Modules.AI;
 
 namespace SampleGame.Ai
 {
@@ -7,5 +7,7 @@ namespace SampleGame.Ai
         CommandType Type { get; }
 
         bool TryExecute(Blackboard blackboard);
+
+        void Complete(Blackboard blackboard);
     }
 }

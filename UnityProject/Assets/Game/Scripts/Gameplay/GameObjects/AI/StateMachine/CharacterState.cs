@@ -19,7 +19,13 @@ namespace SampleGame.Ai
         protected GameObject Target
         {
             get => GetEntity(BlackBoardAPI.Target);
-            set => Blackboard.SetReferenceValue(BlackBoardAPI.Target, value ? value : _character);
+            set
+            {
+                if (value)
+                    Blackboard.SetReferenceValue(BlackBoardAPI.Target, value);
+                else
+                    Blackboard.DelValue(BlackBoardAPI.Target);
+            }
         }
 
         protected GameObject Enemy => GetEntity(BlackBoardAPI.Enemy);

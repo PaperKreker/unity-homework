@@ -7,20 +7,18 @@ namespace SampleGame.Ai
     public class CharacterAI : MonoBehaviour
     {
         [SerializeField] private Blackboard _blackboard;
-        [SerializeField] private Character _character;
         [SerializeField] private CharacterStateMachine _stateMachine;
 
         public ICharacterCommand CurrentCommand { get; private set; }
+
+        private readonly ICharacterCommand _idleCommand = new IdleCommand();
         private readonly Queue<ICharacterCommand> _queue = new();
 
-        private void Awake()
-        {
-            ResetBlackboard();
-        }
+        private bool IsIdle => CurrentCommand == _idleCommand;
 
         private void Start()
         {
-            _stateMachine.Enter();
+            EnterIdle();
         }
 
         private void Update()
@@ -36,7 +34,7 @@ namespace SampleGame.Ai
 
         public void Execute(ICharacterCommand command, bool enqueue)
         {
-            if (enqueue && CurrentCommand != null)
+            if (enqueue && !IsIdle)
             {
                 _queue.Enqueue(command);
                 return;
@@ -60,7 +58,8 @@ namespace SampleGame.Ai
 
         private bool StartCommand(ICharacterCommand command)
         {
-            ResetBlackboard();
+            CurrentCommand?.Complete(_blackboard);
+            CurrentCommand = null;
 
             if (!command.TryExecute(_blackboard))
                 return false;
@@ -72,16 +71,7 @@ namespace SampleGame.Ai
 
         private void EnterIdle()
         {
-            CurrentCommand = null;
-            ResetBlackboard();
-            _stateMachine.ChangeState(CommandType.None);
-        }
-
-        private void ResetBlackboard()
-        {
-            _blackboard.SetReferenceValue(BlackBoardAPI.Target, _character.gameObject);
-            _blackboard.SetPrimitiveValue(BlackBoardAPI.TargetPosition, _character.transform.position);
-            _blackboard.SetPrimitiveValue(BlackBoardAPI.HomePosition, _character.transform.position);
+            StartCommand(_idleCommand);
         }
     }
 }

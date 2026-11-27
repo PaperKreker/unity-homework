@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using Modules.AI;
 using UnityEngine;
 
@@ -29,6 +29,12 @@ namespace SampleGame.Ai
             }
 
             return TryUpdateCurrentPoint(blackboard);
+        }
+
+        public void Complete(Blackboard blackboard)
+        {
+            blackboard.DelValue(BlackBoardAPI.Target);
+            blackboard.DelValue(BlackBoardAPI.HomePosition);
         }
 
         public bool TryUpdateCurrentPoint(Blackboard blackboard)

@@ -1168,7 +1168,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterAI
   _blackboard: {fileID: 1635509206525104464}
-  _character: {fileID: 8437577021342093696}
   _stateMachine: {fileID: 1162635302252528182}
 --- !u!1 &8760741918920370222
 GameObject:
@@ -1311,25 +1310,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Modules.AI.Blackboard::Modules.AI.Blackboard
   installOnAwake: 1
   installers:
-  - rid: 7326149404830728360
   - rid: 8932932079362506824
-  - rid: 8932932079362506822
   - rid: 8932932079362506826
   - rid: 8932932079362506832
   - rid: 7326149404830728421
   - rid: 7326149404830728506
-  - rid: 7326149404830728507
   autoCompile: 0
   initialTagCapacity: 0
   initialValueCapacity: 8
   references:
     version: 2
     RefIds:
-    - rid: 7326149404830728360
-      type: {class: GameObjectBlackboardInstaller, ns: Modules.AI, asm: Modules.AI.Blackboard}
-      data:
-        key: Target
-        value: {fileID: 7896759888454424343}
     - rid: 7326149404830728421
       type: {class: GameObjectBlackboardInstaller, ns: Modules.AI, asm: Modules.AI.Blackboard}
       data:
@@ -1340,16 +1331,6 @@ MonoBehaviour:
       data:
         key: SearchingDistance
         value: 6
-    - rid: 7326149404830728507
-      type: {class: Vector3BlackboardInstaller, ns: Modules.AI, asm: Modules.AI.Blackboard}
-      data:
-        key: HomePosition
-        value: {x: 0, y: 0, z: 0}
-    - rid: 8932932079362506822
-      type: {class: Vector3BlackboardInstaller, ns: Modules.AI, asm: Modules.AI.Blackboard}
-      data:
-        key: TargetPosition
-        value: {x: 0, y: 0, z: 0}
     - rid: 8932932079362506824
       type: {class: GameObjectBlackboardInstaller, ns: Modules.AI, asm: Modules.AI.Blackboard}
       data:
